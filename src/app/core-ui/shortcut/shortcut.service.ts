@@ -88,6 +88,17 @@ export class ShortcutService {
     // Skip handling if no special keys are used and inside input elements
     if (!ev.metaKey && isInputElement(el)) return;
 
+    // If the event originates from inside an open MatDialog (modal),
+    // let the dialog/component handle the keyboard events and don't
+    // run global shortcuts (prevents accidental activation of app-wide
+    // shortcuts while typing in modal lists/inputs).
+    try {
+      const insideDialog = el?.closest?.('.mat-dialog-container');
+      if (insideDialog) return;
+    } catch (e) {
+      // ignore issues with closest on some elements
+    }
+
     if (
       checkKeyCombo(ev, keys.toggleBacklog) &&
       this._workContextService.activeWorkContextType === WorkContextType.PROJECT
